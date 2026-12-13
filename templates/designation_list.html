@@ -1,0 +1,71 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid p-4">
+
+    <h2>Designation Management</h2>
+    <p>Manage employee designations</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <a href="{% url 'designation_create' %}"
+       class="btn btn-primary mb-3">
+        + Add Designation
+    </a>
+
+    <div class="card p-3">
+
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Designation Name</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for designation in designations %}
+                <tr>
+                    <td>{{ designation.id }}</td>
+                    <td>{{ designation.name }}</td>
+                    <td>
+                        <a href="{% url 'designation_update' designation.id %}"
+                           class="btn btn-sm btn-warning">
+                            Edit
+                        </a>
+
+                        <form method="POST"
+                              action="{% url 'designation_delete' designation.id %}"
+                              style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Delete this designation?')">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center">
+                        No designations found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

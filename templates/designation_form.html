@@ -1,0 +1,53 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container p-4">
+
+    <h2>
+        {% if is_update %}
+            Update Designation
+        {% else %}
+            Add Designation
+        {% endif %}
+    </h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card p-4 mt-3">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Designation Name</label>
+
+                <input type="text"
+                       name="name"
+                       class="form-control"
+                       value="{{ designation.name|default:'' }}"
+                       placeholder="Enter designation name"
+                       required>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                {% if is_update %}Update{% else %}Save{% endif %}
+            </button>
+
+            <a href="{% url 'designation_list' %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

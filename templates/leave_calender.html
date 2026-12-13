@@ -1,0 +1,203 @@
+
+{% extends "base.html" %}
+
+{% block extra_css %}
+
+{{ block.super }}
+
+<style>
+    .calendar-container {
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .calendar-heading {
+        margin-bottom: 20px;
+    }
+
+    #calendar {
+        width: 100%;
+        margin: auto;
+    }
+
+    .calendar-legend {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 14px;
+    }
+
+    .legend-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+    }
+
+    .fc .fc-button-primary {
+        background-color: #2563eb;
+        border-color: #2563eb;
+    }
+
+    .fc .fc-button-primary:hover {
+        background-color: #1d4ed8;
+        border-color: #1d4ed8;
+    }
+
+    .fc .fc-button-primary:disabled {
+        background-color: #93b4f5;
+        border-color: #93b4f5;
+    }
+
+    .fc .fc-toolbar-title {
+        font-size: 22px;
+        font-weight: 600;
+    }
+
+    .fc .fc-daygrid-day-number {
+        color: #374151;
+        text-decoration: none;
+    }
+
+    .fc .fc-col-header-cell-cushion {
+        color: #374151;
+        text-decoration: none;
+    }
+
+    .fc-event {
+        cursor: pointer;
+        padding: 3px;
+        border-radius: 4px;
+    }
+
+    @media (max-width: 768px) {
+        .fc .fc-toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .fc .fc-toolbar-title {
+            font-size: 18px;
+        }
+    }
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid p-4">
+
+    <div class="calendar-heading">
+        <h2>Leave Calendar</h2>
+        <p class="text-muted">
+            View your leave applications and their statuses.
+        </p>
+    </div>
+
+    <div class="calendar-container">
+
+        <!-- Calendar Legend -->
+        <div class="calendar-legend">
+
+            <div class="legend-item">
+                <span class="legend-color"
+                      style="background:#198754;"></span>
+                <span>Approved</span>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-color"
+                      style="background:#fd7e14;"></span>
+                <span>Pending</span>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-color"
+                      style="background:#dc3545;"></span>
+                <span>Rejected</span>
+            </div>
+
+        </div>
+
+        <!-- Calendar -->
+        <div id="calendar"></div>
+
+    </div>
+
+</div>
+
+<!-- Pass Django leave data to JavaScript -->
+{{ events|json_script:"leave-events" }}
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<!-- FullCalendar JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    const calendarElement = document.getElementById('calendar');
+
+    // Get leave data from Django
+    const events = JSON.parse(
+        document.getElementById('leave-events').textContent
+    );
+
+    // Initialize calendar
+    const calendar = new FullCalendar.Calendar(calendarElement, {
+
+        initialView: 'dayGridMonth',
+
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
+        },
+
+        events: events,
+
+        height: 'auto',
+
+        eventDisplay: 'block',
+
+        // Display leave details when an event is clicked
+        eventClick: function(info) {
+
+            const leave = info.event.extendedProps;
+
+            alert(
+                "Leave Details\n\n" +
+                "Leave Type: " + leave.leave_type + "\n" +
+                "Start Date: " + leave.start_date + "\n" +
+                "End Date: " + leave.end_date + "\n" +
+                "Status: " + leave.status + "\n" +
+                "Reason: " + leave.reason
+            );
+
+        }
+
+    });
+
+    calendar.render();
+
+});
+
+</script>
+
+{% endblock %}
